@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>WOOTURE | Studio</title><link rel="icon" href="assets/wooture-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=20261215-3"></head>
+<body class="admin-body" data-page="admin">
+<div class="admin-top"><a href="index.html">← WOOTURE</a><span>PRIVATE STUDIO / CATALOG &amp; SITE MANAGEMENT</span></div>
+<main class="admin-main">
+<div class="admin-title"><div><div class="kicker"><i></i><span>WOOTURE STUDIO</span></div><h1>إدارة الموقع</h1><p>تحكّمي في المنتجات والصور والنصوص والألوان من مكان واحد.</p></div>
+<div class="admin-actions"><button class="button button-gold" id="publishExport" type="button">تجهيز ملف تحديث الموقع (ZIP)</button><button class="button button-outline" id="exportData" type="button">نسخة احتياطية ↓</button><label class="button button-outline import-label">استيراد ↑<input type="file" id="importData" accept="application/json,.json" hidden></label></div></div>
+<div class="storage-diagnostic" id="storageDiagnostic"></div>
+<div class="admin-stats" id="adminStats"></div>
+<div class="studio-tabs"><a href="#productsPanel">خانات المنتجات</a><a href="#designPanel">الألوان والهوية</a><a href="#homePanel">الرئيسية</a><a href="#categoriesPanel">الأقسام</a><a href="#contactPanel">التواصل</a></div>
+
+<section class="settings-panel" id="productsPanel">
+<div class="panel-heading"><div><span class="eyebrow">50 SLOTS PER COLLECTION</span><h2>خانات المنتجات</h2></div><p>كل قسم فيه ٥٠ خانة. اضغطي على أي خانة لإضافة صورة المنتج واسمه وسعره، أو لتعديله أو إفراغه.</p></div>
+<div class="slot-tabs" id="slotTabs"></div>
+<div class="slot-toolbar"><label class="check"><input type="checkbox" id="showEmptySlots"> إظهار الخانات الفارغة للزوار في صفحة القسم</label><div><input type="file" id="bulkImages" accept="image/*" multiple hidden><button class="button button-outline" type="button" id="bulkBtn">رفع عدة صور دفعة واحدة ↑</button></div></div>
+<div class="slot-legend-row"><div class="slot-legend" id="slotLegend" role="group" aria-label="تصفية الخانات"></div><a class="preview-link" id="previewCategory" href="category.html" target="_blank" rel="noopener">معاينة القسم على الموقع ↗</a></div>
+<p class="upload-tip">اسحبي أي منتج وأفلتيه على خانة أخرى لتبديل الترتيب. الخانات المخفية تظهر هنا بإطار متقطع ولا يراها الزوار.</p>
+<div class="slot-grid" id="slotGrid"></div>
+<p class="admin-message" id="adminMessage"></p>
+</section>
+
+<dialog class="slot-dialog" id="slotDialog"><form id="slotForm" method="dialog" class="admin-form">
+<h2><span id="dialogTitle">خانة</span><small id="dialogSub"></small></h2>
+<div class="dialog-grid">
+<label class="image-drop" id="imageDrop"><span>اضغطي لاختيار صورة المنتج<br><small>JPG / PNG / WEBP</small></span><input type="file" id="pImage" accept="image/*"></label>
+<div class="dialog-fields">
+<label>اسم المنتج بالعربية<input id="pName" maxlength="100" placeholder="مثال: غرفة نوم بلوط"></label>
+<label>Product name in English<input id="pNameEn" maxlength="100" placeholder="e.g. Oak bedroom set" dir="ltr"></label>
+<div class="two"><label>السعر (اختياري)<input id="pPrice" maxlength="60" placeholder="25,000 جنيه"></label><label>رقم الخانة<input id="pSlot" type="number" min="1" max="50"></label></div>
+<label>الوصف بالعربية<textarea id="pDescription" rows="3"></textarea></label>
+<label>Description in English<textarea id="pDescriptionEn" rows="3" dir="ltr"></textarea></label>
+<label class="check-row"><input type="checkbox" id="pHidden"> إخفاء هذا المنتج عن الزوار (يبقى محفوظًا ويمكن استعادته)</label>
+</div></div>
+<div class="dialog-tools"><button type="button" class="button button-outline" id="removeImage">حذف الصورة</button><button type="button" class="button button-outline" id="moveEarlier">→ نقل لخانة سابقة</button><button type="button" class="button button-outline" id="moveLater">نقل لخانة تالية ←</button><a class="button button-outline" id="previewProduct" target="_blank" rel="noopener">معاينة المنتج ↗</a></div>
+<p class="admin-message" id="dialogMessage"></p>
+<div class="form-actions"><button type="button" class="button button-outline button-danger" id="clearSlot">حذف المنتج وإفراغ الخانة</button><div><button type="button" class="button button-outline" id="cancelSlot">إلغاء</button><button type="submit" class="button button-gold" id="saveSlot">حفظ</button></div></div>
+</form></dialog>
+
+<section class="settings-panel" id="designPanel"><div class="panel-heading"><div><span class="eyebrow">VISUAL IDENTITY</span><h2>الألوان والهوية البصرية</h2></div><p>غيّري ألوان الموقع وشعارك. التغييرات تُحفظ على نفس المتصفح.</p></div>
+<form id="designForm" class="settings-grid"><label>اللون الأساسي (الأقسام الداكنة)<input type="color" id="colorPrimary"></label><label>لون الخلفية<input type="color" id="colorBackground"></label><label>لون النص<input type="color" id="colorText"></label><label>لون اللمسات الذهبية<input type="color" id="colorAccent"></label><label class="wide">شعار WOOTURE (PNG بخلفية شفافة)<input type="file" id="logoUpload" accept="image/png,image/*"></label>
+<label class="scale-control">حجم الخطوط في الموقع <output id="fontScaleValue">100%</output><input type="range" id="fontScale" min="85" max="125" step="1" value="100"></label>
+<label class="scale-control">حجم العناوين <output id="headingScaleValue">100%</output><input type="range" id="headingScale" min="85" max="130" step="1" value="100"></label>
+<label class="scale-control">حجم الأيقونات <output id="iconScaleValue">125%</output><input type="range" id="iconScale" min="80" max="160" step="5" value="125"></label>
+<div class="settings-actions wide"><button class="button button-gold" type="submit">حفظ الهوية</button><button class="button button-outline" type="button" id="resetDesign">استعادة الألوان الأصلية</button></div></form></section>
+
+<section class="settings-panel" id="homePanel"><div class="panel-heading"><div><span class="eyebrow">HOME PAGE</span><h2>محتوى الصفحة الرئيسية</h2></div><p>عدّلي العناوين والنصوص والصورة الرئيسية. استخدمي علامة | لفصل سطرين في العناوين.</p></div>
+<form id="homeForm" class="settings-grid"><label>الشريط العلوي<input id="sAnnouncement"></label><label>الجملة الصغيرة فوق العنوان<input id="sHeroEyebrow"></label><label class="wide">العنوان الرئيسي<input id="sHeroTitle"></label><label class="wide">وصف الصفحة الرئيسية<textarea id="sHeroDescription" rows="3"></textarea></label><label>نص الزر الرئيسي<input id="sHeroButton"></label><label>عنوان حكايتنا<input id="sStoryTitle"></label><label class="wide">نص حكايتنا<textarea id="sStoryDescription" rows="4"></textarea></label><label>عبارة القسم الداكن<textarea id="sManifesto" rows="2"></textarea></label><label>عنوان التواصل<textarea id="sContactTitle" rows="2"></textarea></label><label>قائمة: الرئيسية<input id="sNavHome"></label><label>قائمة: المجموعات<input id="sNavCollections"></label><label>قائمة: حكايتنا<input id="sNavStory"></label><label>قائمة: تواصل معنا<input id="sNavContact"></label><label>عنوان المجموعات الصغير<input id="sCollectionsEyebrow"></label><label>عنوان المجموعات الرئيسي<input id="sCollectionsTitle"></label><label class="wide">وصف المجموعات<textarea id="sCollectionsDescription" rows="2"></textarea></label><label>الحرف الكبير في القسم الداكن<input id="sManifestoMark" maxlength="8"></label><label class="wide"><span>إظهار الحرف الكبير</span><input id="sShowManifestoMark" type="checkbox" checked style="width:auto;margin-inline-start:10px"></label><label>الجملة أسفل الحرف الكبير<input id="sManifestoFooter"></label><label>الجملة الصغيرة فوق عنوان التواصل<input id="sContactEyebrow"></label><label>نص زر واتساب<input id="sContactButton"></label><label>النص في الفوتر<input id="sFooterText"></label><label>النص الجانبي بجوار صورة الواجهة<input id="sHeroSideLabel"></label><label>عنوان المنتجات في صفحة القسم<input id="sCategorySectionTitle"></label><label>رسالة أسفل المنتجات<input id="sCatalogHelp"></label><label>نص زر الاستفسار عن المنتج<input id="sProductInquiry"></label><label>رابط العودة في صفحة القسم<input id="sCategoryBack"></label><label>رابط التواصل أسفل المنتجات<input id="sCatalogContact"></label><label class="wide">صورة الواجهة الرئيسية<input type="file" id="heroUpload" accept="image/*"></label><div class="settings-actions wide"><button class="button button-gold" type="submit">حفظ الصفحة الرئيسية</button></div></form></section>
+
+<section class="settings-panel" id="categoriesPanel"><div class="panel-heading"><div><span class="eyebrow">COLLECTIONS</span><h2>إدارة الأقسام وصورها</h2></div><p>غيّري اسم كل قسم ووصفه وصورة الغلاف التي تظهر في الرئيسية وفي أعلى صفحة القسم.</p></div><div id="categorySettings" class="category-settings-grid"></div><div class="settings-actions"><button class="button button-gold" id="saveCategories" type="button">حفظ الأقسام</button></div></section>
+
+<section class="settings-panel" id="contactPanel"><div class="panel-heading"><div><span class="eyebrow">CONTACT DETAILS</span><h2>بيانات التواصل</h2></div></div><form id="contactForm" class="settings-grid"><label>رقم واتساب مع كود الدولة<input id="sWhatsapp" placeholder="201067016962" dir="ltr"></label><label>النص الظاهر لرقم الهاتف<input id="sPhoneDisplay" placeholder="+20 106 701 6962" dir="ltr"></label><div class="settings-actions wide"><button class="button button-gold" type="submit">حفظ بيانات التواصل</button></div></form></section>
+</main><script src="app.js?v=20261215-3"></script></body></html>
