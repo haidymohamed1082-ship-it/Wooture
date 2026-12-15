@@ -47,7 +47,7 @@ const EN_COPY = {announcement:"Thoughtfully selected designs, made to last.",her
   sortNewest:"Collection order",sortAZ:"Name: A–Z",catalogHelp:"Need help choosing the right piece?",catalogContact:"Get in touch",productInquiry:"Enquire about this piece",whatsappLabel:"Chat with us"};
 
 /* ------------------------------------------------------------------ state */
-let lang = (()=>{try{return localStorage.getItem("wooture_lang")||"ar"}catch{return"ar"}})();
+let lang = (()=>{try{return new URLSearchParams(location.search).get("lang")==="en"?"en":(localStorage.getItem("wooture_lang")||"ar")}catch{return"ar"}})();
 let PRODUCTS = [];
 let SETTINGS = {...DEFAULTS};
 const IMG = {};                       // "idb:<id>" -> object URL
@@ -63,7 +63,7 @@ const esc = (s="") => String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;","
 const cat = id => CATS.find(c=>c.id===id)||CATS[0];
 const categoryData = id => {const c={...cat(id),...(SETTINGS.categories?.[id]||{})};c.cover=c.image||`assets/site/default-${c.id}.jpg`;return c};
 const isAdminBrowser = () => {try{return localStorage.getItem(ADMIN_KEY)==="1"}catch{return false}};
-function waUrl(text=""){const n=String(SETTINGS.whatsapp||"").replace(/\D/g,"");return `https://wa.me/${n}${text?`?text=${encodeURIComponent(text)}`:""}`}
+function waUrl(text=""){const n=String(SETTINGS.whatsapp||"201067016962").replace(/\D/g,"");return `https://wa.me/${n}${text?`?text=${encodeURIComponent(text)}`:""}`}
 
 function saveProducts(list){PRODUCTS=list;lsSet(KEY,list);localStorage.setItem(DIRTY_KEY,"1")}
 function saveSettings(s){SETTINGS=s;lsSet(SETTINGS_KEY,s);localStorage.setItem(DIRTY_KEY,"1")}
@@ -123,6 +123,7 @@ const publicCount = id => PRODUCTS.filter(p=>p.category===id&&!p.hidden).length;
 const DEFAULT_COVER = id => `assets/site/default-${id}.jpg`;
 const DEFAULT_HERO = "assets/site/default-hero.jpg";
 const productName = p => lang==="en" ? (p.nameEn||p.name||"") : (p.name||p.nameEn||"");
+const productSlug = p => {const raw=p.slug||p.nameEn||(/^[\x00-\x7F]+$/.test(p.name||"")?p.name:"")||p.id;return String(raw||p.id).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||String(p.id)};
 
 async function fetchPublished(){
   try{
@@ -179,58 +180,61 @@ function observeReveal(){
   els.forEach(e=>window._io.observe(e));
 }
 const titleHtml = (key,s=SETTINGS) => {const [a,b]=tr(key,s).split("|");return esc(a)+(b?`<br><em>${esc(b)}</em>`:"")};
+function updatePageMeta(title,description,canonicalPath){document.title=title;const d=document.querySelector('meta[name="description"]');if(d)d.content=description;const ogt=document.querySelector('meta[property="og:title"]'),ogd=document.querySelector('meta[property="og:description"]'),twt=document.querySelector('meta[name="twitter:title"]'),twd=document.querySelector('meta[name="twitter:description"]');if(ogt)ogt.content=title;if(ogd)ogd.content=description;if(twt)twt.content=title;if(twd)twd.content=description;const path=canonicalPath||location.pathname,canonical=location.origin+path;const cl=document.querySelector('link[rel="canonical"]');if(cl)cl.href=canonical;document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(l=>l.href=canonical+(l.hreflang==="en"?"?lang=en":""));const image=new URL('assets/site/default-hero.jpg',location.origin).href;const oi=document.querySelector('meta[property="og:image"]'),ti=document.querySelector('meta[name="twitter:image"]');if(oi)oi.content=image;if(ti)ti.content=image;}
 function commonFooter(){
   const s=SETTINGS,w=waUrl();
   const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
   set("footerText",tr("footerText"));set("footerCopyright",tr("footerCopyright"));set("year",new Date().getFullYear());
-  const ph=$("footerPhone");if(ph){ph.href=w;ph.textContent=s.phoneDisplay}
-  const fw=$("floatingWhatsApp");if(fw)fw.href=w;
+  const ph=$("footerPhone");if(ph){ph.href=`tel:+${String(s.whatsapp||"201067016962").replace(/\D/g,"")}`;ph.innerHTML=`<span aria-hidden="true">☎</span> <bdi dir="ltr">${esc(s.phoneDisplay)}</bdi>`}
+  const fw=$("floatingWhatsApp");if(fw)fw.href=waUrl(lang==="ar"?"مرحبًا، أود الاستفسار عن منتجات WOOTURE.":"Hello, I would like to enquire about WOOTURE products.");
 }
 
 /* ------------------------------------------------------------------ home */
 function renderHome(){
-  const s=SETTINGS,grid=$("homeCollections");if(!grid)return;
+  const s=SETTINGS,grid=$("homeCollections");if(!grid)return;updatePageMeta(lang==="ar"?"WOOTURE | أثاث فاخر - غرف نوم وصالونات وسفرة وديكورات":"WOOTURE | Luxury Furniture, Bedrooms, Dining & Décor",lang==="ar"?"WOOTURE — أثاث فاخر وغرف نوم وسفرة وصالونات وديكورات بتفاصيل راقية.":"WOOTURE — Luxury furniture, bedrooms, dining rooms, living spaces and décor.","/");
   const set=(id,key)=>{const e=$(id);if(e)e.textContent=tr(key,s)};
   set("announcementText","announcement");
   ["collectionsEyebrow","collectionsTitle","collectionsDescription","manifestoFooter","contactEyebrow","contactButton","heroSideLabel","heroEyebrow","heroDescription","heroButton","storyDescription"].forEach(k=>set(k,k));
   const nav=[tr("navHome"),tr("navCollections"),tr("navStory"),tr("navContact")];
-  document.querySelectorAll(".nav-right a").forEach((a,i)=>a.textContent=nav[i]);
+  document.querySelectorAll(".nav-right a").forEach((a,i)=>a.textContent=nav[i+1]);
   const nl=document.querySelector(".nav-left a");if(nl)nl.textContent=nav[3];
   document.querySelectorAll("#drawer nav a").forEach((a,i)=>a.textContent=nav[i]);
   $("heroTitle").innerHTML=titleHtml("heroTitle");$("storyTitle").innerHTML=titleHtml("storyTitle");$("contactTitle").innerHTML=titleHtml("contactTitle");
   $("manifestoText").innerHTML=tr("manifesto").split("|").map(esc).join("<br>");
   const mm=$("manifestoMark");mm.textContent=s.manifestoMark;mm.hidden=!s.showManifestoMark;
 
-  const hero=$("heroImage"),heroSrc=s.heroImage||DEFAULT_HERO;
-  if(hero.getAttribute("src")!==heroSrc)hero.src=heroSrc;
+  const hero=$("heroImage"),heroSrc=s.heroImage||DEFAULT_HERO,heroWebp=$("heroWebpSource");
+  if(hero.getAttribute("src")!==heroSrc)hero.src=heroSrc;if(heroWebp){if(!s.heroImage)heroWebp.srcset="assets/site/default-hero.webp";else heroWebp.removeAttribute("srcset");}
   hero.alt=lang==="ar"?"مساحة معيشة من WOOTURE":"A WOOTURE living space";
 
   const strip=$("categoryStrip");
-  if(strip)strip.innerHTML=CATS.map(b=>{const c=categoryData(b.id);return `<a href="category.html?c=${c.id}">${esc(lang==="ar"?c.ar:c.en)}</a>`}).join("");
+  if(strip)strip.innerHTML=CATS.map(b=>{const c=categoryData(b.id);return `<a href="/collections/${c.id}">${esc(lang==="ar"?c.ar:c.en)}</a>`}).join("");
   const ar=lang==="ar";
   grid.innerHTML=CATS.map((b,i)=>{const c=categoryData(b.id),n=publicCount(c.id),name=ar?c.ar:c.en;
     const count=n?(ar?`${n} قطعة`:`${n} ${n===1?"piece":"pieces"}`):(ar?"قريبًا":"Coming soon");
-    return `<a class="collection-card reveal" style="--d:${(i%3)*.1}s" href="category.html?c=${c.id}"><div class="collection-image"><img src="${esc(c.cover)}" alt="${esc(name)}" loading="lazy" decoding="async"><span class="c-num">${pad(i+1)}</span></div><div class="collection-info"><div><h3>${esc(name)}</h3><span>${esc(ar?c.en:c.ar)}</span></div><div class="collection-meta"><small>${esc(count)}</small><span class="collection-arrow" aria-hidden="true"></span></div></div></a>`}).join("");
+    return `<a class="collection-card reveal" style="--d:${(i%3)*.1}s" href="/collections/${c.id}"><div class="collection-image"><picture>${c.cover.includes("/default-")?`<source srcset="${esc(c.cover.replace(/\.jpg$/i,".webp"))}" type="image/webp">`:""}<img src="${esc(c.cover)}" alt="${esc(name)}" loading="lazy" decoding="async"></picture><span class="c-num">${pad(i+1)}</span></div><div class="collection-info"><div><h3>${esc(name)}</h3><span>${esc(ar?c.en:c.ar)}</span></div><div class="collection-meta"><small>${esc(count)}</small><span class="collection-arrow" aria-hidden="true"></span></div></div></a>`}).join("");
   const w=waUrl();$("whatsappLink").href=w;commonFooter();
 }
 
+function addBreadcrumbSchema(items){const old=document.getElementById("wootureBreadcrumbSchema");if(old)old.remove();const node=document.createElement("script");node.id="wootureBreadcrumbSchema";node.type="application/ld+json";node.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items.map((x,i)=>({"@type":"ListItem","position":i+1,"name":x.name,"item":x.url}))});document.head.append(node)}
+
 /* ------------------------------------------------------------- collection */
 function productCard(p,n){
-  const name=productName(p),src=imgSrc(p);
-  return `<a class="product-card reveal" style="--d:${(n%4)*.06}s" href="product.html?id=${encodeURIComponent(p.id)}"><div class="product-image"><span class="slot-no">${pad(p.slot)}</span>${src?`<img src="${esc(src)}" alt="${esc(name||"WOOTURE")}" loading="lazy">`:`<div class="placeholder"><span class="logo-mask"></span></div>`}</div>${name||p.price?`<div class="product-card-info">${name?`<h3>${esc(name)}</h3>`:""}${p.price?`<span>${esc(p.price)}</span>`:""}</div>`:""}</a>`;
+  const name=productName(p),src=imgSrc(p),slug=productSlug(p);
+  return `<div class="product-card reveal" style="--d:${(n%4)*.06}s"><a class="product-card-link" href="/product/${encodeURIComponent(slug)}"><div class="product-image"><span class="slot-no">${pad(p.slot)}</span>${src?`<img src="${esc(src)}" alt="${esc(name||"WOOTURE")}" loading="lazy">`:`<div class="placeholder"><span class="logo-mask"></span></div>`}</div>${name||p.price?`<div class="product-card-info">${name?`<h3>${esc(name)}</h3>`:""}${p.price?`<span>${esc(p.price)}</span>`:""}</div>`:""}</a></div>`;
 }
 function renderCategory(){
   const c=categoryData(new URLSearchParams(location.search).get("c")),s=SETTINGS,ar=lang==="ar";
-  document.title=`${ar?c.ar:c.en} | WOOTURE`;
+  updatePageMeta(`${ar?c.ar:c.en} | WOOTURE`,ar?`${c.ar} من WOOTURE — أثاث فاخر بتفاصيل راقية.`:`${c.en} by WOOTURE — thoughtfully crafted luxury furniture.`,`/collections/${c.id}`);addBreadcrumbSchema([{name:"WOOTURE",url:location.origin+"/"},{name:ar?c.ar:c.en,url:location.origin+"/collections/"+c.id}]);
   const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
   set("backHome",tr("categoryBack"));set("heroKicker",ar?"مجموعات WOOTURE":"WOOTURE COLLECTIONS");
   set("categoryTitle",ar?c.ar:c.en);set("categorySectionTitle",tr("categorySectionTitle"));set("sortLabelText",tr("sortLabel"));
   document.querySelector("#sortProducts option[value=default]").textContent=tr("sortNewest");document.querySelector("#sortProducts option[value=az]").textContent=tr("sortAZ");
   set("catalogHelp",tr("catalogHelp"));set("catalogContactText",tr("catalogContact"));set("categoryIntro",ar?c.desc:(c.descEn||EN_CATEGORY_DESC[c.id]||""));set("categoryEnglish",c.en.toUpperCase());
   const cover=$("categoryCover");
-  cover.innerHTML=`<img src="${esc(c.cover)}" alt="${esc(ar?c.ar:c.en)}" fetchpriority="high" decoding="async">`;
+  cover.innerHTML=`<picture>${c.cover.includes("/default-")?`<source srcset="${esc(c.cover.replace(/\.jpg$/i,".webp"))}" type="image/webp">`:""}<img src="${esc(c.cover)}" alt="${esc(ar?c.ar:c.en)}" fetchpriority="high" decoding="async"></picture>`;
   const otherCats=$("otherCollections");
-  if(otherCats)otherCats.innerHTML=CATS.map(b=>{const x=categoryData(b.id);return `<a href="category.html?c=${x.id}" ${x.id===c.id?'aria-current="page"':""}>${esc(ar?x.ar:x.en)}</a>`}).join("");
+  if(otherCats)otherCats.innerHTML=CATS.map(b=>{const x=categoryData(b.id);return `<a href="/collections/${x.id}" ${x.id===c.id?'aria-current="page"':""}>${esc(ar?x.ar:x.en)}</a>`}).join("");
 
   const slots=publicSlots(c.id),filled=slots.filter(Boolean),showEmpty=s.showEmptySlots!==false,admin=isAdminBrowser(),grid=$("productGrid");
   set("productCount",ar?`${filled.length} من ${SLOTS} منتج`:`${filled.length} of ${SLOTS} pieces`);
@@ -253,15 +257,20 @@ function renderCategory(){
 
 /* ---------------------------------------------------------------- product */
 function renderProduct(){
-  const id=new URLSearchParams(location.search).get("id"),el=$("productDetail"),ar=lang==="ar";
-  const p=PRODUCTS.find(x=>x.id===id&&(!x.hidden||isAdminBrowser()));
+  const params=new URLSearchParams(location.search),id=params.get("id"),slug=params.get("slug")||decodeURIComponent(location.pathname.split("/").filter(Boolean).pop()||""),el=$("productDetail"),ar=lang==="ar";
+  const p=PRODUCTS.find(x=>(x.id===id||productSlug(x)===slug)&&(!x.hidden||isAdminBrowser()));
   $("related").hidden=true;
   if(!p){el.innerHTML=`<div class="empty-note" style="grid-column:1/-1"><span>W.</span><p>${ar?"هذه القطعة غير متاحة حاليًا.":"This piece is currently unavailable."}</p><a class="button button-outline" href="index.html">${ar?"العودة للرئيسية":"Back to home"}</a></div>`;commonFooter();return}
   const c=categoryData(p.category),name=productName(p)||"WOOTURE",src=imgSrc(p);
   const description=ar?(p.description||"قطعة مختارة بعناية لتكمل تفاصيل مساحتكم."):(p.descriptionEn||"A thoughtfully selected piece, designed to complete your space.");
-  document.title=`${name} | WOOTURE`;
-  const back=$("backCategory");back.href=`category.html?c=${c.id}`;back.textContent=ar?"العودة للمجموعة":"Back to collection";
-  el.innerHTML=`<div class="detail-image reveal">${src?`<img src="${esc(src)}" alt="${esc(name)}">`:`<div class="placeholder"><span class="logo-mask"></span></div>`}</div><div class="detail-copy reveal" style="--d:.12s"><a class="detail-back" href="category.html?c=${c.id}">${esc(ar?c.ar:c.en)} · ${pad(p.slot)}</a><h1>${esc(name)}</h1>${p.price?`<div class="detail-price">${esc(p.price)}</div>`:'<div class="detail-price" style="border-bottom:1px solid var(--line);margin-top:0;padding:0 0 4px"></div>'}<p>${esc(description)}</p><a class="button button-gold" href="${waUrl((ar?"مرحبًا، أود الاستفسار عن ":"Hello, I would like to enquire about ")+name)}" target="_blank" rel="noopener"><span>${esc(tr("productInquiry"))}</span><b class="arrow-mark" aria-hidden="true"></b></a></div>`;
+  updatePageMeta(`${name} | WOOTURE`,description,`/product/${productSlug(p)}`);addBreadcrumbSchema([{name:"WOOTURE",url:location.origin+"/"},{name:ar?c.ar:c.en,url:location.origin+"/collections/"+c.id},{name,url:location.origin+"/product/"+productSlug(p)}]);
+  const back=$("backCategory");back.href=`/collections/${c.id}`;back.textContent=ar?"العودة للمجموعة":"Back to collection";
+  const gallery=[...new Set([src,...(Array.isArray(p.images)?p.images:[])].filter(Boolean))];
+  const specs=[["dimensions","المقاسات","Dimensions"],["materials","الخامات","Materials"],["colors","الألوان المتاحة","Available colours"],["deliveryTime","مدة التسليم","Delivery time"]].map(([k,a,e])=>`<dt>${ar?a:e}</dt><dd>${esc(p[k]?(typeof p[k]==="object"?(ar?p[k].ar:p[k].en)||p[k].ar||p[k].en:p[k]):(ar?"[PLACEHOLDER]":"[PLACEHOLDER]"))}</dd>`).join("");
+  const price=p.startingFrom?(ar?`يبدأ من ${p.startingFrom}`:`Starting from ${p.startingFrom}`):p.price;
+  el.innerHTML=`<div class="detail-gallery reveal"><div class="detail-image">${gallery.length?`<img id="mainProductImage" src="${esc(gallery[0])}" alt="${esc(name)} — WOOTURE" fetchpriority="high">`:`<div class="placeholder"><span class="logo-mask"></span></div>`}</div>${gallery.length>1?`<div class="detail-thumbs">${gallery.map((im,i)=>`<button type="button" class="detail-thumb ${i===0?"active":""}" data-image="${esc(im)}" aria-label="${ar?`عرض الصورة ${i+1}`:`View image ${i+1}`}"><img src="${esc(im)}" alt="${esc(name)} ${i+1}" loading="lazy"></button>`).join("")}</div>`:""}</div><div class="detail-copy reveal" style="--d:.12s"><a class="detail-back" href="/collections/${c.id}">${esc(ar?c.ar:c.en)} · ${pad(p.slot)}</a><h1>${esc(name)}</h1>${price?`<div class="detail-price">${esc(price)}</div>`:""}<p>${esc(description)}</p>${specs?`<dl class="product-specs">${specs}</dl>`:""}<a class="button button-gold" href="${waUrl((ar?"مرحبًا، أود الاستفسار عن ":"Hello, I would like to enquire about ")+name+"\n"+location.href)}" target="_blank" rel="noopener noreferrer"><span>${esc(tr("productInquiry"))}</span><b class="arrow-mark" aria-hidden="true"></b></a></div>`;
+  el.querySelectorAll(".detail-thumb").forEach(btn=>btn.addEventListener("click",()=>{const main=$("mainProductImage");if(main)main.src=btn.dataset.image;el.querySelectorAll(".detail-thumb").forEach(x=>x.classList.toggle("active",x===btn))}));
+  document.getElementById("wootureProductSchema")?.remove();const productSchema=document.createElement("script");productSchema.id="wootureProductSchema";productSchema.type="application/ld+json";const numericPrice=Number(String(p.price||"").replace(/[^0-9.]/g,""));productSchema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":name,"description":description,"image":gallery,"offers":Number.isFinite(numericPrice)&&numericPrice>0?{"@type":"Offer","priceCurrency":"EGP","price":numericPrice}:undefined});document.head.append(productSchema);
   const others=publicSlots(c.id).filter(x=>x&&x.id!==p.id),after=others.filter(x=>x.slot>p.slot),rel=[...after,...others.filter(x=>x.slot<p.slot)].slice(0,4);
   if(rel.length){const r=$("related");r.hidden=false;r.innerHTML=`<span class="eyebrow">${esc(c.en.toUpperCase())}</span><h2>${ar?"من المجموعة نفسها":"From the same collection"}</h2><div class="product-grid">${rel.map((x,i)=>productCard(x,i)).join("")}</div>`}
   commonFooter();observeReveal();
@@ -314,7 +323,7 @@ function setupAdmin(){
     const legend=$("slotLegend");
     if(legend)legend.innerHTML=[["all",`الكل ${SLOTS}`],["filled",`معروض ${filled.length-hidden}`],["hidden",`مخفي ${hidden}`],["empty",`فارغ ${SLOTS-filled.length}`]].map(([k,t])=>`<button type="button" class="legend-chip ${k} ${slotFilter===k?"active":""}" data-filter="${k}" aria-pressed="${slotFilter===k}">${t}</button>`).join("");
     legend?.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{slotFilter=b.dataset.filter;renderGrid()});
-    const pv=$("previewCategory");if(pv)pv.href=`category.html?c=${curCat}`;
+    const pv=$("previewCategory");if(pv)pv.href=`/collections/${curCat}`;
     grid.innerHTML=slots.map((p,i)=>{
       const n=pad(i+1),state=!p?"empty":p.hidden?"hidden":"filled";
       if(slotFilter!=="all"&&slotFilter!==state)return "";
@@ -522,7 +531,7 @@ async function startWooture(){
   const toggle=$("menuToggle"),setMenu=o=>{document.body.classList.toggle("menu-open",o);toggle?.setAttribute("aria-expanded",String(o))};
   toggle?.addEventListener("click",()=>setMenu(!document.body.classList.contains("menu-open")));
   document.querySelectorAll("#drawer a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
-  const lt=$("languageToggle");if(lt)lt.onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();renderPage()};
+  const lt=$("languageToggle");if(lt)lt.onclick=()=>{lang=lang==="ar"?"en":"ar";try{const u=new URL(location.href);if(lang==="en")u.searchParams.set("lang","en");else u.searchParams.delete("lang");history.replaceState({},"",u)}catch{}applyLang();renderPage()};
   applyLang();renderPage();showDraftBanner();
 }
 function showDraftBanner(){
